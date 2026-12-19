@@ -4,7 +4,7 @@ mod slide;
 mod terminal;
 mod workspace;
 use gtk4::{Application, gio, glib, prelude::*};
-use std::cell::OnceCell;
+use std::cell::{OnceCell, RefCell};
 
 fn main() -> glib::ExitCode {
     let app = Application::builder()
@@ -12,6 +12,8 @@ fn main() -> glib::ExitCode {
         .flags(gio::ApplicationFlags::HANDLES_COMMAND_LINE)
         .build();
     let workspace = OnceCell::new();
+    // Keep the primary instance alive at login without creating a window or PTY.
+    let login_hold = RefCell::new(None);
     app.connect_command_line(move |app, cmd| {
         let args = cmd.arguments();
         let command = args.get(1).map_or(Some("show"), |s| s.to_str());
@@ -19,7 +21,8 @@ fn main() -> glib::ExitCode {
             || !matches!(
                 command,
                 Some(
-                    "show"
+                    "startup"
+                        | "show"
                         | "hide"
                         | "toggle"
                         | "new-tab"
@@ -29,8 +32,22 @@ fn main() -> glib::ExitCode {
                 )
             )
         {
-            eprintln!("Usage: dusk [show|hide|toggle|new-tab|split-right|split-down|reload]");
+            eprintln!(
+                "Usage: dusk [startup|show|hide|toggle|new-tab|split-right|split-down|reload]"
+            );
             return glib::ExitCode::FAILURE;
+        }
+        if command == Some("startup") {
+            if workspace.get().is_none() && login_hold.borrow().is_none() {
+                match config::Theme::load() {
+                    Ok(settings) if settings.start_at_login => {
+                        login_hold.replace(Some(app.hold()));
+                    }
+                    Ok(_) => (),
+                    Err(e) => eprintln!("Dusk startup skipped: {e}"),
+                }
+            }
+            return glib::ExitCode::SUCCESS;
         }
         if workspace.get().is_none() && matches!(command, Some("hide" | "reload")) {
             return glib::ExitCode::SUCCESS;
@@ -39,6 +56,8 @@ fn main() -> glib::ExitCode {
             .get()
             .is_none_or(|ui: &std::rc::Rc<workspace::Workspace>| ui.is_empty());
         let ui = workspace.get_or_init(|| workspace::Workspace::new(app));
+        // The window now owns the application lifetime, including Save and quit.
+        login_hold.take();
         let command = command.unwrap();
         if command == "reload" {
             ui.reload();

@@ -14,6 +14,7 @@ pub enum LastExit {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Theme {
+    pub start_at_login: bool,
     pub on_last_exit: LastExit,
     pub height: i32,
     pub width_percent: i32,
@@ -228,6 +229,17 @@ mod tests {
         assert_eq!(t.height, 512);
         assert_eq!(t.opacity, 0.8);
         assert_eq!(t.palette, Theme::bundled().palette);
+    }
+
+    #[test]
+    fn login_preference() {
+        assert!(Theme::parse("").unwrap().start_at_login);
+        assert!(
+            !Theme::parse("start_at_login = false")
+                .unwrap()
+                .start_at_login
+        );
+        assert!(Theme::parse("start_at_login = 'false'").is_err());
     }
 
     #[test]

@@ -8,6 +8,20 @@ Dusk is a drop-down terminal for Linux Wayland desktops, written in Rust and ins
 
 Press **Ctrl+Shift+T** for a tab, **Ctrl+Shift+E** for a side-by-side split or **Ctrl+Shift+H** for a stacked split. [See all shortcuts and settings](docs/workspace.md).
 
+## Install a local Debian package
+
+With the amd64 package in your current directory, run
+
+```sh
+sudo apt install ./dusk-terminal_0.1.0-2_amd64.deb
+```
+
+Open **Dusk** from your application menu or run `dusk show`. Set a custom desktop shortcut for F12 to `/usr/bin/dusk toggle`. No Rust toolchain is needed. APT resolves the runtime libraries where available. See [Debian packages](docs/packaging.md) for build and compatibility details.
+
+## Start hidden at login
+
+The Debian package registers Dusk with XDG Autostart. It waits in the background until you show it. No shell starts and no keyboard focus is requested at login. Set `start_at_login = false` at the top of `~/.config/dusk/config.toml` to opt out from the next login. Removing the package removes its startup entry. [Startup and removal details](docs/packaging.md#login-behavior).
+
 ## Session recovery
 
 Tabs, nested panes and local working directories reopen on the next launch. Use **Save and quit** to stop Dusk and keep the layout. Use the **×** inside a tab to close it. A single shell with no detected child processes closes immediately. Multiple panes and detected jobs require confirmation. The last normal close clears the saved layout. [Recovery details](docs/workspace.md#restoring-a-workspace).

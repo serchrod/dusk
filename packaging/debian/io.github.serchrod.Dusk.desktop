@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=Dusk
+GenericName=Drop-down Terminal
+Comment=Open a terminal with tabs and split panes
+Exec=/usr/bin/dusk show
+TryExec=/usr/bin/dusk
+Icon=io.github.serchrod.Dusk
+Terminal=false
+Categories=System;TerminalEmulator;
+Keywords=terminal;shell;console;dropdown;Wayland;
+Actions=Toggle;NewTab;
+
+[Desktop Action Toggle]
+Name=Show or Hide Dusk
+Exec=/usr/bin/dusk toggle
+
+[Desktop Action NewTab]
+Name=New Tab
+Exec=/usr/bin/dusk new-tab

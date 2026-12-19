@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Dusk
+Comment=Keep Dusk ready in the background until the first toggle
+Exec=/usr/bin/dusk startup
+TryExec=/usr/bin/dusk
+Icon=io.github.serchrod.Dusk
+Terminal=false

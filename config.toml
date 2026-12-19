@@ -1,5 +1,6 @@
 # Dusk · Afterglow
 # Save, then hide and reopen Dusk with F12.
+start_at_login = true        # Used by the packaged XDG startup entry
 on_last_exit = "hide"        # hide, quit, restart
 animation_ms = 180           # Per direction, 0 disables motion
 height = 460                 # Logical pixels
