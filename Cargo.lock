@@ -55,6 +55,7 @@ dependencies = [
  "gtk4-layer-shell",
  "serde",
  "toml",
+ "toml_edit",
  "vte4",
 ]
 
@@ -676,6 +677,7 @@ dependencies = [
  "indexmap",
  "toml_datetime",
  "toml_parser",
+ "toml_writer",
  "winnow",
 ]
 

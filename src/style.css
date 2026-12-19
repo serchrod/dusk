@@ -1,0 +1,28 @@
+window.dusk { background: transparent; color: @ink; }
+.dusk .frame { background: alpha(@base,@opacity); border-radius: 0 0 12px 12px; border-bottom: 2px solid @accent; }
+.dusk .bar { background: mix(@base,@ink,0.055); padding: 5px 10px; border-bottom: 1px solid alpha(@ink,0.09); }
+.dusk .brand { font-size: 12px; font-weight: 800; letter-spacing: 2px; color: @accent; padding: 0 12px 0 6px; }
+.dusk button { background: transparent; color: @ink; border: none; box-shadow: none; text-shadow: none; min-height: 26px; min-width: 26px; padding: 2px 5px; border-radius: 7px; }
+.dusk button:hover { background: alpha(@ink,0.10); }
+.dusk .tab { background: alpha(@ink,0.045); border-radius: 8px; padding: 0 3px 0 0; }
+.dusk .tab:hover { background: alpha(@ink,0.09); }
+.dusk .tab button.tab-title { color: alpha(@ink,0.75); padding: 2px 7px 2px 12px; font-weight: 500; background: transparent; }
+.dusk .tab.active button, .dusk .tab button.attention { color: @accent; }
+.dusk .tab.active { color: @accent; background: alpha(@accent,0.14); }
+
+.dusk .tabs undershoot { background: none; }
+.dusk vte-terminal { padding: 12px 16px 14px; background: transparent; }
+.dusk paned > separator { background: alpha(@ink,0.18); min-height: 2px; min-width: 2px; }
+.dusk paned vte-terminal:focus { box-shadow: inset 0 2px alpha(@accent,0.8); }
+.dusk .notice { background: @base; padding: 5px 16px; color: @ink; }
+.dusk .notice entry { color: @ink; background: alpha(@ink,0.08); caret-color: @accent; }
+.dusk .warn { color: @accent; }
+.dusk popover contents { background: @base; color: @ink; padding: 8px; }
+.dusk .menu button { padding: 3px 12px; }
+.dusk button.save { background: @accent; color: @base; font-weight: bold; padding: 6px; }
+.dusk .heading { font-weight: bold; color: @accent; margin: 4px; }
+.dusk paned > separator { background: transparent; }
+.dusk paned.horizontal > separator { background-image: linear-gradient(to right, transparent 43%, alpha(@ink,0.2) 43%, alpha(@ink,0.2) 57%, transparent 57%); }
+.dusk paned.vertical > separator { background-image: linear-gradient(to bottom, transparent 43%, alpha(@ink,0.2) 43%, alpha(@ink,0.2) 57%, transparent 57%); }
+.dusk button.close-tab { min-width: 24px; min-height: 24px; padding: 0; color: alpha(@ink,0.68); margin: 3px 0; border-radius: 6px; }
+.dusk button.close-tab:hover { color: @accent; background: alpha(@accent,0.13); }

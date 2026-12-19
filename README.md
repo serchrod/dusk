@@ -4,7 +4,13 @@
 
 Dusk is a drop-down terminal for Linux Wayland desktops, written in Rust and inspired by Guake. The goal is to let you bring a shell down from the top of the screen, start a long-running command, and hide the terminal while the command keeps running. Press the shortcut again to return to the same session.
 
-> **Early prototype** — Dusk runs one shell in a VTE terminal. Hiding the window preserves the session. Exiting the shell closes Dusk.
+**Preview** — Organize shells in tabs and resizable panes. Search scrollback, launch named profiles and switch between Afterglow, Tide and Orchard using the toolbar.
+
+Press **Ctrl+Shift+T** for a tab, **Ctrl+Shift+E** for a side-by-side split or **Ctrl+Shift+H** for a stacked split. [See all shortcuts and settings](docs/workspace.md).
+
+## Session recovery
+
+Tabs, nested panes and local working directories reopen on the next launch. Use **Save and quit** to stop Dusk and keep the layout. Use the **×** inside a tab to close it. A single shell with no detected child processes closes immediately. Multiple panes and detected jobs require confirmation. The last normal close clears the saved layout. [Recovery details](docs/workspace.md#restoring-a-workspace).
 
 ## Commands
 
@@ -14,6 +20,10 @@ After building, run these from the repository root. The first launch stays in th
 ./target/debug/dusk show
 ./target/debug/dusk hide
 ./target/debug/dusk toggle
+./target/debug/dusk new-tab
+./target/debug/dusk split-right
+./target/debug/dusk split-down
+./target/debug/dusk reload
 ```
 
 For a desktop shortcut, bind the absolute path to the binary followed by `toggle`. GTK forwards commands to the existing instance on your session bus.
@@ -34,9 +44,9 @@ cursor = "#FFBC92"
 selection = "#494369"
 ```
 
-Save the file, then hide and reopen Dusk with F12. No rebuild is needed. Height is in logical pixels (120–8192), font size is in points (6–72), and opacity ranges from 0.0 (clear) to 1.0 (solid). Text stays opaque. Choose an installed font family. The cursor color also sets the bottom accent line.
+Use the gear button or edit the file. Dusk watches the configuration directory and reloads on opening. No rebuild is needed. Height is in logical pixels (120–8192), font size is in points (6–72), and opacity ranges from 0.0 (clear) to 1.0 (solid). Text stays opaque. Choose an installed font family. The cursor color also sets the bottom accent line.
 
-Colors use six-digit RGB hex strings. The optional `palette` array takes 16 ANSI colors in the order shown in the theme file. Missing fields inherit bundled values. If a setting is invalid, Dusk keeps the previous theme or uses bundled defaults on startup and writes the error to stderr.
+Colors use six-digit RGB hex strings. The optional `palette` array takes 16 ANSI colors in the order shown in the theme file. Missing fields inherit bundled values. If a setting is invalid, Dusk keeps the previous theme or uses bundled defaults on startup and shows the error in the window.
 
 ## Slide animation
 
@@ -46,7 +56,7 @@ Settings reload on opening. Press F12 during a slide to reverse it. The overlay 
 
 ## Window modes
 
-Dusk requests a top-edge overlay on desktops supporting Layer Shell. Otherwise it opens a standard GTK window. To force a standard window, quit the shell and launch with `DUSK_WINDOWED=1 cargo run`. The overlay keeps keyboard focus until hidden. Bind F12 to toggle it. If the compositor passes F12 through, the overlay handles it locally. In standard window mode, the desktop controls focus.
+Dusk requests a top-edge overlay on desktops supporting Layer Shell. Otherwise it opens a standard GTK window. To force a standard window, choose **Save and quit** and launch with `DUSK_WINDOWED=1 cargo run`. The overlay keeps keyboard focus until hidden. Bind F12 to toggle it. If the compositor passes F12 through, the overlay handles it locally. In standard window mode, the desktop controls focus.
 
 ## Run the current code
 
@@ -62,7 +72,7 @@ From the repository root, launch Dusk in a Wayland session.
 GDK_BACKEND=wayland cargo run
 ```
 
-Type `exit` in Dusk to end the session.
+Type `exit` to end one shell. The last shell exit hides Dusk by default. F12 then starts a fresh shell. Set `on_last_exit = "quit"` or `on_last_exit = "restart"` to change this behavior. [Details](docs/workspace.md#last-shell-exit).
 
 ## Learn by building
 

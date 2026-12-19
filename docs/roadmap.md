@@ -6,7 +6,7 @@ These milestones describe planned behavior. Check off each item after verifying 
 
 - [ ] Open a standard GTK4 window with a VTE terminal on COSMIC using `GDK_BACKEND=wayland cargo run`.
 - [ ] Start the user's shell, run `pwd`, resize the window and verify text input and scrolling.
-- [ ] Verify that `exit` ends the single-session application and a failed shell launch gives a useful error.
+- [ ] Verify that `exit` closes the final pane and a failed shell launch gives a useful error.
 
 ## 2. Drop-down on COSMIC
 
@@ -23,4 +23,4 @@ These milestones describe planned behavior. Check off each item after verifying 
 
 ## Later work
 
-Consider TOML settings for height and font, multiple monitors, tabs and an optional GNOME Shell extension. Evaluate each against the [architecture](architecture.md) before expanding scope.
+Test connector selection on mixed-DPI displays. Explore an optional GNOME Shell extension and named workspace presets.
