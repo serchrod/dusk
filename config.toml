@@ -1,0 +1,19 @@
+# Dusk · Afterglow
+# Save, then hide and reopen Dusk with F12.
+animation_ms = 180           # Per direction, 0 disables motion
+height = 460                 # Logical pixels
+opacity = 0.94               # Background only, 0.0–1.0
+font = "Fira Mono"
+font_size = 12               # Points
+foreground = "#ECEAF6"
+background = "#151522"
+cursor = "#FFBC92"
+selection = "#494369"
+
+# ANSI colors in terminal order, followed by their bright variants.
+palette = [
+  "#292B40", "#FF8396", "#93D9B0", "#F5CA89",
+  "#89B8FF", "#C4A1FF", "#79DAD9", "#D1D3E5",
+  "#8286A5", "#FFABAD", "#B5EBC3", "#FFE1A8",
+  "#B3CDFF", "#E0BEFF", "#ACF2EB", "#FFF8F4",
+]
