@@ -1,0 +1,21 @@
+# Rust build output and backup files. Commit Cargo.lock for this application.
+/target/
+**/*.rs.bk
+*.profraw
+
+# Local configuration and debugging output
+.env
+.env.*
+!.env.example
+/dusk.local.toml
+*.log
+/typescript
+/transcripts/
+
+# Editor state and temporary files
+.idea/
+.vscode/*.local.json
+*.swp
+*.swo
+*~
+.DS_Store
