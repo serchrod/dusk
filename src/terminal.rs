@@ -23,6 +23,40 @@ pub fn search(t: &Terminal, query: &str, backwards: bool) -> bool {
     }
 }
 
+/// Let VTE handle the pointer, keyboard menu key and mouse-reporting programs.
+/// Each action belongs to its pane, even when another pane had focus.
+pub fn context_menu(t: &Terminal) {
+    let actions = gio::SimpleActionGroup::new();
+    let menu = gio::Menu::new();
+    for (name, label) in [
+        ("copy", "_Copy"),
+        ("paste", "_Paste"),
+        ("select-all", "Select _All"),
+    ] {
+        let action = gio::SimpleAction::new(name, None);
+        if name == "copy" {
+            action.set_enabled(t.has_selection());
+            let copy = action.clone();
+            t.connect_selection_changed(move |term| copy.set_enabled(term.has_selection()));
+        }
+        let weak = t.downgrade();
+        action.connect_activate(move |_, _| {
+            let Some(term) = weak.upgrade() else { return };
+            term.grab_focus();
+            match name {
+                "copy" => term.copy_clipboard_format(vte4::Format::Text),
+                "paste" => term.paste_clipboard(),
+                "select-all" => term.select_all(),
+                _ => unreachable!(),
+            }
+        });
+        actions.add_action(&action);
+        menu.append(Some(label), Some(&format!("pane.{name}")));
+    }
+    t.insert_action_group("pane", Some(&actions));
+    t.set_context_menu_model(Some(&menu));
+}
+
 pub fn links(t: &Terminal) {
     t.set_allow_hyperlink(true);
     if let Ok(regex) = Regex::for_match(r#"https?://[^\s<>"']*[^\s<>"'.,;:!?\])}]"#, FLAGS) {

@@ -6,14 +6,14 @@ Dusk is a drop-down terminal for Linux Wayland desktops, written in Rust and ins
 
 **Preview** — Organize shells in tabs and resizable panes. Search scrollback, launch named profiles and switch between Afterglow, Tide and Orchard using the toolbar.
 
-Press **Ctrl+Shift+T** for a tab, **Ctrl+Shift+E** for a side-by-side split or **Ctrl+Shift+H** for a stacked split. [See all shortcuts and settings](docs/workspace.md).
+Right-click a pane for **Copy**, **Paste** and **Select All** (VTE 0.76 or newer). Press **Ctrl+Shift+T** for a tab, **Ctrl+Shift+E** for a side-by-side split or **Ctrl+Shift+H** for a stacked split. [See all shortcuts and settings](docs/workspace.md).
 
 ## Install a local Debian package
 
 With the amd64 package in your current directory, run
 
 ```sh
-sudo apt install ./dusk-terminal_0.1.0-2_amd64.deb
+sudo apt install ./dusk-terminal_0.1.0-5_amd64.deb
 ```
 
 Open **Dusk** from your application menu or run `dusk show`. Set a custom desktop shortcut for F12 to `/usr/bin/dusk toggle`. No Rust toolchain is needed. APT resolves the runtime libraries where available. See [Debian packages](docs/packaging.md) for build and compatibility details.

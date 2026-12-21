@@ -533,6 +533,7 @@ impl Workspace {
         t.set_vexpand(true);
         self.theme.borrow().apply(&t);
         terminal::links(&t);
+        terminal::context_menu(&t);
         t.connect_has_focus_notify(glib::clone!(
             #[weak(rename_to=ui)]
             self,
@@ -948,6 +949,7 @@ mod tests {
         ui.show();
         wait();
         let first = ui.active().unwrap();
+        assert_eq!(first.context_menu_model().unwrap().n_items(), 3);
         assert_eq!(
             ui.key(
                 gdk::Key::T,
@@ -963,6 +965,11 @@ mod tests {
         ui.action("split-right");
         wait();
         let second = ui.active().unwrap();
+        assert_eq!(second.context_menu_model().unwrap().n_items(), 3);
+        second.activate_action("pane.select-all", None).unwrap();
+        assert!(second.has_selection());
+        assert!(!first.has_selection());
+        second.unselect_all();
         assert_ne!(first, second);
         ui.action("split-down");
         wait();

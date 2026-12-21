@@ -2,6 +2,10 @@
 
 Press F12 to show your workspace. Use the plus button for another shell or either split button to keep two commands in view. Drag the divider to resize the panes. Click a pane to focus it. The highlighted tab identifies the current session group.
 
+## Mouse controls
+
+Right-click inside any pane to **Copy**, **Paste** or **Select All**. Copy requires a selection. Paste uses the system clipboard and targets the pane you clicked. For applications that capture mouse input, use Ctrl+Shift+C and Ctrl+Shift+V.
+
 ## Keyboard reference
 
 | Shortcut | Action | TOML key |

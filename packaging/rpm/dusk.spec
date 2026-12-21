@@ -1,6 +1,6 @@
 Name:           dusk-terminal
 Version:        %{dusk_version}
-Release:        1
+Release:        3
 Summary:        Wayland drop-down terminal with tabs and split panes
 License:        LicenseRef-Dusk
 URL:            https://github.com/serchrod/dusk

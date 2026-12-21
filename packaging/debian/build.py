@@ -60,7 +60,7 @@ def main():
     target = Path(meta["target_directory"])
     dest = target / "debian"
     dest.mkdir(exist_ok=True)
-    artifact = dest / f"{PACKAGE}_{version}-2_{arch}.deb"
+    artifact = dest / f"{PACKAGE}_{version}-5_{arch}.deb"
     with tempfile.TemporaryDirectory(dir=dest) as work:
         base = Path(work)
         pkg = base / "root"
@@ -94,7 +94,7 @@ def main():
             raise RuntimeError(f"Unexpected dependency list: {deps}")
         size = output("du", "-sk", pkg / "usr").split()[0]
         (pkg / "DEBIAN/control").write_text(f"""Package: {PACKAGE}
-Version: {version}-2
+Version: {version}-5
 Section: utils
 Priority: optional
 Architecture: {arch}

@@ -5,7 +5,7 @@
 Download the package matching your architecture. Check it with `dpkg --print-architecture`. The first build targets amd64 and was tested on Pop!_OS 26.04. From the download directory, run
 
 ```sh
-sudo apt install ./dusk-terminal_0.1.0-2_amd64.deb
+sudo apt install ./dusk-terminal_0.1.0-5_amd64.deb
 dusk show
 ```
 
@@ -32,15 +32,15 @@ sudo apt install build-essential pkg-config python3 dpkg-dev desktop-file-utils 
 python3 packaging/debian/build.py
 ```
 
-The script builds the release executable, strips the staged copy, collects dependency notices, validates the desktop entry, and generates runtime dependencies with dpkg-shlibdeps. It writes a root-owned archive under Cargo’s target/debian directory without root privileges. It uses the version in Cargo.toml, Debian revision 2, and the host architecture. Use a native build environment without cross-compilation overrides.
+The script builds the release executable, strips the staged copy, collects dependency notices, validates the desktop entry, and generates runtime dependencies with dpkg-shlibdeps. It writes a root-owned archive under Cargo’s target/debian directory without root privileges. It uses the version in Cargo.toml, Debian revision 5, and the host architecture. Use a native build environment without cross-compilation overrides.
 
 ## Release checks
 
 ```sh
 cd target/debian
-dpkg-deb --info dusk-terminal_0.1.0-2_amd64.deb
-apt-get -s install ./dusk-terminal_0.1.0-2_amd64.deb
-sha256sum dusk-terminal_0.1.0-2_amd64.deb > SHA256SUMS
+dpkg-deb --info dusk-terminal_0.1.0-5_amd64.deb
+apt-get -s install ./dusk-terminal_0.1.0-5_amd64.deb
+sha256sum dusk-terminal_0.1.0-5_amd64.deb > SHA256SUMS
 ```
 
 Before publishing, verify the maintainer address and add the project license you intend to grant. Review dependency notices after updating Cargo.lock. The GTK Layer Shell bindings notice comes from pentamassiv/gtk4-layer-shell-gir commit c9ff4ba89735403e343c3503caf99e2dccdf4e16. Test a real installation, toggle and removal on a clean machine for each supported release.

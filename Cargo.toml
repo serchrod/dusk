@@ -8,5 +8,5 @@ gtk4 = { version = "0.11.5", features = ["v4_14"] }
 gtk4-layer-shell = "0.9"
 serde = { version = "1.0.230", features = ["derive"] }
 toml = "1"
-vte4 = { version = "0.10", features = ["v0_70"] }
+vte4 = { version = "0.10", features = ["v0_76"] }
 toml_edit = "0.25"
