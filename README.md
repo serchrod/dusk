@@ -6,15 +6,17 @@ Dusk is a drop-down terminal for Linux Wayland desktops, written in Rust and ins
 
 **Preview** — Organize shells in tabs and resizable panes. Search scrollback, launch named profiles and switch between Afterglow, Tide and Orchard using the toolbar.
 
-Right-click a pane for **Copy**, **Paste** and **Select All** (VTE 0.76 or newer). Press **Ctrl+Shift+T** for a tab, **Ctrl+Shift+E** for a side-by-side split or **Ctrl+Shift+H** for a stacked split. [See all shortcuts and settings](docs/workspace.md).
+Choose **Duplicate Tab** from the menu or press **Ctrl+Shift+D** to start a fresh shell in the focused pane’s local directory. Press **F11** for fullscreen. Drag a tab title to reorder tabs. Right-click a pane for **Copy**, **Paste** and **Select All** (VTE 0.76 or newer). Press **Ctrl+Shift+T** for a tab, **Ctrl+Shift+E** for a side-by-side split or **Ctrl+Shift+H** for a stacked split. [See all shortcuts and settings](docs/workspace.md).
 
 ## Install a local Debian package
 
 With the amd64 package in your current directory, run
 
 ```sh
-sudo apt install ./dusk-terminal_0.1.0-5_amd64.deb
+sudo apt install ./dusk-terminal_0.1.0-8_amd64.deb
 ```
+
+Before upgrading, finish running jobs and choose **Save and quit**. Check the running version at the bottom of the sessions menu after relaunching.
 
 Open **Dusk** from your application menu or run `dusk show`. Set a custom desktop shortcut for F12 to `/usr/bin/dusk toggle`. No Rust toolchain is needed. APT resolves the runtime libraries where available. See [Debian packages](docs/packaging.md) for build and compatibility details.
 
@@ -66,11 +68,11 @@ Colors use six-digit RGB hex strings. The optional `palette` array takes 16 ANSI
 
 Set `animation_ms` in `~/.config/dusk/config.toml` to the duration of each slide in milliseconds. Try `100` for a quick transition, `180` for the default, or `300` for a slower glide. Valid values are integers from 0 to 2000. Set it to `0` for an instant toggle.
 
-Settings reload on opening. Press F12 during a slide to reverse it. The overlay releases keyboard focus at the end of the closing slide. Standard windows and GTK sessions with animations disabled switch instantly.
+Settings reload on opening. Press F12 during a slide to reverse it. Fullscreen overlays, standard windows and GTK sessions with animations disabled switch instantly.
 
 ## Window modes
 
-Dusk requests a top-edge overlay on desktops supporting Layer Shell. Otherwise it opens a standard GTK window. To force a standard window, choose **Save and quit** and launch with `DUSK_WINDOWED=1 cargo run`. The overlay keeps keyboard focus until hidden. Bind F12 to toggle it. If the compositor passes F12 through, the overlay handles it locally. In standard window mode, the desktop controls focus.
+Dusk requests a top-edge overlay on desktops supporting Layer Shell. Otherwise it opens a standard GTK window. To force a standard window, choose **Save and quit** and launch with `DUSK_WINDOWED=1 cargo run`. The overlay requests focus on demand. Click another app to copy text while Dusk stays visible. Depending on your desktop, you may need to click a pane after opening Dusk. Bind F12 to toggle it. If the compositor passes F12 through, the overlay handles it locally. In standard window mode, the desktop controls focus.
 
 ## Run the current code
 

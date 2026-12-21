@@ -20,6 +20,13 @@ fn position(progress: f64, height: i32) -> i32 {
 }
 
 impl Slide {
+    pub fn finish_open(&self, window: &gtk4::Window) {
+        if let Some(timer) = self.timer.take() {
+            timer.remove();
+        }
+        self.progress.set(1.);
+        window.set_margin(Edge::Top, 0);
+    }
     pub fn move_to(self: &Rc<Self>, window: &gtk4::Window, open: bool) {
         if self.open.replace(open) == open {
             if open {
@@ -34,6 +41,7 @@ impl Slide {
         let target = if open { 1.0 } else { 0.0 };
         if duration == 0
             || !window.is_layer_window()
+            || window.is_anchor(Edge::Bottom)
             || !window.settings().is_gtk_enable_animations()
         {
             self.progress.set(target);

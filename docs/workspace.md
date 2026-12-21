@@ -1,6 +1,10 @@
 # Using Dusk
 
-Press F12 to show your workspace. Use the plus button for another shell or either split button to keep two commands in view. Drag the divider to resize the panes. Click a pane to focus it. The highlighted tab identifies the current session group.
+Press F12 to show your workspace. Click a pane if your desktop leaves focus in the previous app. You can click outside Dusk and copy text while it stays visible.
+
+Drag a tab title onto another tab to move it to that position. The saved workspace remembers the order. Use F11 or the fullscreen button to fill the screen, then use it again to restore the configured size.
+
+Use the plus button for another shell or either split button to keep two commands in view. Drag the divider to resize the panes. Click a pane to focus it. The highlighted tab identifies the current session group.
 
 ## Mouse controls
 
@@ -10,6 +14,9 @@ Right-click inside any pane to **Copy**, **Paste** or **Select All**. Copy requi
 
 | Shortcut | Action | TOML key |
 | --- | --- | --- |
+| F11 | Toggle fullscreen | fullscreen |
+| Ctrl+Shift+Page Up / Page Down | Move tab left / right | move-tab-left / move-tab-right |
+| Ctrl+Shift+D | Duplicate tab in the focused pane’s directory | duplicate-tab |
 | Ctrl+Shift+T | New tab | new-tab |
 | Ctrl+Page Up / Page Down | Previous / next tab | prev-tab / next-tab |
 | Ctrl+Shift+E / H | Split to the right / below | split-right / split-down |
@@ -21,6 +28,8 @@ Right-click inside any pane to **Copy**, **Paste** or **Select All**. Copy requi
 | Ctrl++ / Ctrl+- / Ctrl+0 | Zoom in / out / reset per pane | in / out / reset |
 | Escape | Dismiss search, error or confirmation | |
 | Ctrl+click | Open an HTTP or HTTPS link in the default browser | |
+
+The two-page button beside **+** and the **Duplicate Tab** menu item both open a single fresh shell in the focused pane’s current local directory. It leaves the original tab untouched. Running commands, SSH connections and split layouts stay in the original tab. If Dusk cannot read the directory, it shows a message and leaves the tab list unchanged.
 
 F12 hides the entire workspace. Running shells survive until they exit or you close their panes. Explicitly closing the final pane with × or Ctrl+Shift+W quits Dusk. Use the × inside a tab to close it without selecting it. A single default shell with no detected children closes immediately. Split tabs, running jobs and unknown process states require confirmation. Ctrl+Shift+W closes only one pane. Closing a pane can interrupt running commands. Use Enter to confirm or Escape to cancel.
 

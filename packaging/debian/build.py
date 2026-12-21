@@ -10,6 +10,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 APP = "io.github.serchrod.Dusk"
 PACKAGE = "dusk-terminal"
+REVISION = "8"
 
 
 def output(*cmd):
@@ -52,6 +53,7 @@ def main():
     arch = output("dpkg", "--print-architecture")
     host = next(line.split()[1] for line in output("rustc", "-vV").splitlines()
                 if line.startswith("host:"))
+    os.environ["DUSK_DEB_REVISION"] = REVISION
     run("cargo", "build", "--release", "--locked")
     meta = json.loads(output("cargo", "metadata", "--format-version", "1",
                              "--locked", "--filter-platform", host))
@@ -60,7 +62,7 @@ def main():
     target = Path(meta["target_directory"])
     dest = target / "debian"
     dest.mkdir(exist_ok=True)
-    artifact = dest / f"{PACKAGE}_{version}-5_{arch}.deb"
+    artifact = dest / f"{PACKAGE}_{version}-{REVISION}_{arch}.deb"
     with tempfile.TemporaryDirectory(dir=dest) as work:
         base = Path(work)
         pkg = base / "root"
@@ -94,7 +96,7 @@ def main():
             raise RuntimeError(f"Unexpected dependency list: {deps}")
         size = output("du", "-sk", pkg / "usr").split()[0]
         (pkg / "DEBIAN/control").write_text(f"""Package: {PACKAGE}
-Version: {version}-5
+Version: {version}-{REVISION}
 Section: utils
 Priority: optional
 Architecture: {arch}

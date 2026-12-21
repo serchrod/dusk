@@ -42,6 +42,13 @@ struct Child {
     cwd: Option<PathBuf>,
 }
 
+impl Child {
+    fn live_directory(&self) -> Option<PathBuf> {
+        let pid = self.pid?;
+        fs::read_link(format!("/proc/{pid}/cwd")).ok()
+    }
+}
+
 #[derive(Default)]
 pub(super) struct Store {
     children: RefCell<Vec<Child>>,
@@ -92,6 +99,15 @@ impl Store {
             c.pid = Some(pid.0);
         }
     }
+    pub(super) fn current_directory(&self, t: &Terminal) -> Option<PathBuf> {
+        self.children
+            .borrow()
+            .iter()
+            .find(|child| child.terminal.upgrade().as_ref() == Some(t))?
+            .live_directory()
+            .filter(|path| path.is_absolute() && path.is_dir())
+    }
+
     // A profile may be an editor or SSH itself. Only skip confirmation
     // for the configured shell when Linux reports no child processes.
     pub(super) fn shell_alone(&self, t: &Terminal) -> bool {
@@ -119,8 +135,7 @@ impl Store {
             let child = children
                 .iter_mut()
                 .find(|c| c.terminal.upgrade().as_ref() == Some(t))?;
-            if let Some(pid) = child.pid
-                && let Ok(dir) = fs::read_link(format!("/proc/{pid}/cwd"))
+            if let Some(dir) = child.live_directory()
                 && dir.to_str().is_some()
             {
                 child.cwd = Some(dir);

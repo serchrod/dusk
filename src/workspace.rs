@@ -1,3 +1,4 @@
+mod layout;
 mod session;
 use crate::config::LastExit;
 use crate::{config::Theme, slide::Slide, terminal};
@@ -15,6 +16,22 @@ use std::{
     time::Duration,
 };
 use vte4::{Terminal, prelude::*};
+
+fn running_old_binary() -> bool {
+    use std::os::unix::{ffi::OsStrExt, fs::MetadataExt};
+    let Ok(exe) = std::env::current_exe() else {
+        return false;
+    };
+    let Some(path) = exe.as_os_str().as_bytes().strip_suffix(b" (deleted)") else {
+        return false;
+    };
+    let path = std::ffi::OsStr::from_bytes(path);
+    let Ok(current) = std::fs::metadata("/proc/self/exe") else {
+        return false;
+    };
+    std::fs::metadata(path)
+        .is_ok_and(|installed| (current.dev(), current.ino()) != (installed.dev(), installed.ino()))
+}
 
 struct Tab {
     id: u32,
@@ -117,7 +134,7 @@ impl Workspace {
         if std::env::var_os("DUSK_WINDOWED").is_none() && gtk4_layer_shell::is_supported() {
             window.init_layer_shell();
             window.set_layer(Layer::Overlay);
-            window.set_keyboard_mode(KeyboardMode::Exclusive);
+            window.set_keyboard_mode(KeyboardMode::OnDemand);
             window.set_decorated(false);
             for edge in [Edge::Top, Edge::Left, Edge::Right] {
                 window.set_anchor(edge, true);
@@ -167,6 +184,30 @@ impl Workspace {
         }
         root.append(&bar);
         root.append(&notice);
+        let update = gtk::Label::builder()
+            .label("Dusk was updated. Finish running jobs, choose Save and quit, then reopen Dusk.")
+            .css_classes(["notice", "warn"])
+            .wrap(true)
+            .visible(false)
+            .build();
+        root.append(&update);
+        // A package replacement keeps the old process alive, including when hidden.
+        glib::timeout_add_seconds_local(
+            2,
+            glib::clone!(
+                #[weak]
+                update,
+                #[upgrade_or]
+                glib::ControlFlow::Break,
+                move || {
+                    if running_old_binary() {
+                        update.set_visible(true);
+                        return glib::ControlFlow::Break;
+                    }
+                    glib::ControlFlow::Continue
+                }
+            ),
+        );
         root.append(&confirm);
         root.append(&find_bar);
         root.append(&stack);
@@ -206,6 +247,11 @@ impl Workspace {
         for (icon, tip, action) in [
             ("list-add-symbolic", "New tab   Ctrl+Shift+T", "new-tab"),
             (
+                "edit-copy-symbolic",
+                "Duplicate tab in current directory   Ctrl+Shift+D",
+                "duplicate-tab",
+            ),
+            (
                 "view-split-left-right-symbolic",
                 "Split right   Ctrl+Shift+E",
                 "split-right",
@@ -221,6 +267,22 @@ impl Workspace {
             ui.bind(&b, action);
             bar.append(&b);
         }
+        // Track the selected pane even while another application owns keyboard focus.
+        ui.window.connect_focus_widget_notify(glib::clone!(
+            #[weak]
+            ui,
+            move |window| {
+                if let Some(t) =
+                    gtk::prelude::GtkWindowExt::focus(window).and_downcast::<Terminal>()
+                    && let Some(tab) = ui.tabs.borrow().iter().find(|tab| t.is_ancestor(&tab.page))
+                {
+                    tab.last.set(Some(&t));
+                }
+            }
+        ));
+        let full = button("view-fullscreen-symbolic", "Toggle fullscreen   F11");
+        ui.bind(&full, "fullscreen");
+        bar.append(&full);
         bar.append(&ui.prefs);
         bar.append(&ui.menu);
         let hide = button("pan-up-symbolic", "Hide   F12");
@@ -370,6 +432,7 @@ impl Workspace {
             list.append(&b);
         }
         for (label, action) in [
+            ("Duplicate Tab     Ctrl Shift D", "duplicate-tab"),
             ("Copy     Ctrl Shift C", "copy"),
             ("Paste     Ctrl Shift V", "paste"),
             ("Larger text     Ctrl +", "in"),
@@ -385,6 +448,14 @@ impl Workspace {
             list.append(&b);
         }
         pop.set_child(Some(&list));
+        let version = env!("CARGO_PKG_VERSION");
+        let build = match option_env!("DUSK_DEB_REVISION") {
+            Some(revision) => format!("Dusk {version}-{revision}"),
+            None => format!("Dusk {version}"),
+        };
+        let label = gtk::Label::new(Some(&build));
+        label.add_css_class("dim-label");
+        list.append(&label);
         self.menu.set_popover(Some(&pop));
     }
     fn active(&self) -> Option<Terminal> {
@@ -461,6 +532,9 @@ impl Workspace {
         let b = gtk::Button::with_label(&format!("{n:02}   Shell"));
         b.set_focus_on_click(false);
         b.add_css_class("tab-title");
+        b.set_cursor_from_name(Some("grab"));
+        b.set_tooltip_text(Some("Drag to reorder tabs"));
+        self.enable_drag(&b, n);
         b.connect_clicked(glib::clone!(
             #[weak(rename_to=ui)]
             self,
@@ -514,8 +588,12 @@ impl Workspace {
         (page, n)
     }
     fn new_tab(self: &Rc<Self>, cmd: Option<Vec<String>>) {
+        self.open_tab(cmd, None);
+    }
+
+    fn open_tab(self: &Rc<Self>, cmd: Option<Vec<String>>, cwd: Option<&str>) {
         let (page, n) = self.make_tab();
-        let t = self.spawn(&page, cmd, n, None);
+        let t = self.spawn(&page, cmd, n, cwd);
         page.append(&t);
         self.select(&page);
     }
@@ -534,19 +612,6 @@ impl Workspace {
         self.theme.borrow().apply(&t);
         terminal::links(&t);
         terminal::context_menu(&t);
-        t.connect_has_focus_notify(glib::clone!(
-            #[weak(rename_to=ui)]
-            self,
-            #[weak]
-            page,
-            move |t| {
-                if t.has_focus()
-                    && let Some(tab) = ui.tabs.borrow().iter().find(|tab| tab.page == page)
-                {
-                    tab.last.set(Some(t));
-                }
-            }
-        ));
         t.connect_window_title_changed(glib::clone!(
             #[weak(rename_to=ui)]
             self,
@@ -767,6 +832,16 @@ impl Workspace {
         let Some(t) = self.active() else { return };
         match a {
             "new-tab" => self.new_tab(None),
+            "duplicate-tab" => {
+                let dir = self.session.current_directory(&t);
+                if let Some(path) = dir.as_ref().and_then(|p| p.to_str()) {
+                    self.open_tab(None, Some(path));
+                } else {
+                    self.message(
+                        "Cannot duplicate tab. The current local directory is unavailable.",
+                    );
+                }
+            }
             "split-down" | "split-right" => self.split(&t, a == "split-right"),
             "copy" => t.copy_clipboard_format(vte4::Format::Text),
             "paste" => t.paste_clipboard(),
@@ -834,6 +909,28 @@ impl Workspace {
                     }
                 }
             }
+            "fullscreen" => self.toggle_fullscreen(),
+            "move-tab-left" | "move-tab-right" => {
+                let movement = self
+                    .tabs
+                    .borrow()
+                    .iter()
+                    .enumerate()
+                    .find(|(_, tab)| t.is_ancestor(&tab.page))
+                    .map(|(i, tab)| {
+                        (
+                            tab.id,
+                            if a == "move-tab-left" {
+                                i.saturating_sub(1)
+                            } else {
+                                i + 1
+                            },
+                        )
+                    });
+                if let Some((id, index)) = movement {
+                    self.move_tab(id, index);
+                }
+            }
             "prev-tab" | "next-tab" => {
                 let next = {
                     let tabs = self.tabs.borrow();
@@ -888,6 +985,7 @@ impl Workspace {
             }
             (K::Return, false, true, false) if self.find_bar.is_visible() => "prev",
             (K::Return, false, false, false) if self.confirm.is_visible() => "close-now",
+            (K::d, true, true, false) => "duplicate-tab",
             (K::t, true, true, false) => "new-tab",
             (K::w, true, true, false) => "close",
             (K::e, true, true, false) => "split-right",
@@ -895,6 +993,9 @@ impl Workspace {
             (K::c, true, true, false) => "copy",
             (K::v, true, true, false) => "paste",
             (K::f, true, true, false) => "find",
+            (K::F11, false, false, false) => "fullscreen",
+            (K::Page_Up, true, true, false) => "move-tab-left",
+            (K::Page_Down, true, true, false) => "move-tab-right",
             (K::Page_Up, true, false, false) => "prev-tab",
             (K::Page_Down, true, false, false) => "next-tab",
             (K::plus | K::equal | K::KP_Add, true, _, false) => "in",
@@ -959,6 +1060,22 @@ mod tests {
         );
         wait();
         assert_ne!(first, ui.active().unwrap());
+        let second_tab = ui.active().unwrap();
+        ui.action("move-tab-left");
+        assert!(second_tab.is_ancestor(&ui.tabs.borrow()[0].page));
+        assert_eq!(second_tab, ui.active().unwrap());
+        ui.action("move-tab-right");
+        assert!(second_tab.is_ancestor(&ui.tabs.borrow()[1].page));
+        ui.action("fullscreen");
+        wait();
+        if ui.window.is_layer_window() {
+            assert!(ui.window.is_anchor(Edge::Bottom));
+        }
+        ui.action("fullscreen");
+        wait();
+        if ui.window.is_layer_window() {
+            assert!(!ui.window.is_anchor(Edge::Bottom));
+        }
         ui.action("prev-tab");
         wait();
         assert_eq!(first, ui.active().unwrap());
@@ -1018,12 +1135,35 @@ mod tests {
         ui.remove(&first);
         wait();
         assert_eq!(ui.tabs.borrow().len(), 1);
-        ui.action("new-tab");
+        // Change directory inside the child so a cached launch path would be wrong.
+        ui.new_tab(Some(vec![
+            "/bin/sh".into(),
+            "-c".into(),
+            "cd /tmp && exec sleep 12".into(),
+        ]));
+        wait();
+        let source = ui.active().unwrap();
+        assert_eq!(
+            ui.key(
+                gdk::Key::D,
+                gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK
+            ),
+            glib::Propagation::Stop
+        );
+        wait();
+        let duplicate = ui.active().unwrap();
+        assert_ne!(source, duplicate);
+        assert_eq!(
+            ui.session.current_directory(&duplicate).unwrap(),
+            std::fs::canonicalize("/tmp").unwrap()
+        );
+        ui.remove(&duplicate);
         ui.action("prev-tab");
         ui.action("split-right");
         wait();
         ui.action("split-down");
         wait();
+        ui.action("move-tab-right");
         ui.action("save-quit");
         ui.action("close-now");
         wait();
@@ -1033,7 +1173,8 @@ mod tests {
         assert_eq!(restored.tabs.borrow().len(), 2);
         let page = restored.stack.visible_child().unwrap();
         assert_eq!(terminals(&page).len(), 3);
-        let close = restored.tabs.borrow()[0]
+        assert_eq!(page, restored.tabs.borrow()[1].page);
+        let close = restored.tabs.borrow()[1]
             .header
             .last_child()
             .and_downcast::<gtk::Button>()

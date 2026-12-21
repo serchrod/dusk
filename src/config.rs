@@ -73,12 +73,16 @@ impl Theme {
             if !matches!(
                 action.as_str(),
                 "new-tab"
+                    | "duplicate-tab"
                     | "split-right"
                     | "split-down"
                     | "copy"
                     | "paste"
                     | "find"
                     | "close"
+                    | "fullscreen"
+                    | "move-tab-left"
+                    | "move-tab-right"
                     | "prev-tab"
                     | "next-tab"
                     | "pane"
@@ -171,7 +175,11 @@ impl Theme {
                 height = (rect.height() * self.height_percent / 100).max(120);
             }
             if window.is_layer_window() {
-                let margin = rect.width() * (100 - self.width_percent) / 200;
+                let margin = if window.is_anchor(Edge::Bottom) {
+                    0
+                } else {
+                    rect.width() * (100 - self.width_percent) / 200
+                };
                 for edge in [Edge::Left, Edge::Right] {
                     window.set_margin(edge, margin);
                 }

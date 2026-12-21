@@ -32,5 +32,6 @@ theme = "afterglow"          # afterglow, tide, orchard
 # Bash = ["/bin/bash", "-l"]
 # To select a display, put monitor = "DP-1" before any tables.
 # [shortcuts]
+# duplicate-tab = "<Control><Shift>d"
 # new-tab = "<Control><Shift>n"
 # pane = "<Alt>Right"

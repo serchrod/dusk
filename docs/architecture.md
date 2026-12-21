@@ -15,7 +15,7 @@ The GTK application owns one workspace on the session bus. The first invocation 
 
 ## Wayland
 
-Layer Shell is initialized before mapping the surface. The overlay takes exclusive keyboard focus while visible. Hiding unmaps the surface. `slide.rs` moves the top margin over time without resizing terminals. A second toggle reverses direction.
+Layer Shell is initialized before mapping the surface. The overlay uses on-demand keyboard focus so other apps can accept input. Fullscreen anchors all four edges and ignores reserved space. It skips the slide to avoid resizing panes during animation. Standard windows use GTK fullscreen. Tab moves update the header strip and the ordered list used for navigation and session storage. Hiding unmaps the surface. `slide.rs` moves the top margin over time without resizing terminals. A second toggle reverses direction.
 
 The fallback is a conventional GTK window. Set `DUSK_WINDOWED=1` before the first launch to test it. The compositor controls placement and focus. Runtime detection still requires the Layer Shell library to be installed.
 
